@@ -12,38 +12,38 @@ img{max-width:100%}
 [hidden]{display:none!important}
 /* Layout: inputs on the left in the page's own ground, one dark results panel on the right that stays put while the sliders move. */
 :root {
-  --bg: #F6F3EE;
-  --surface: #FDFCFA;
-  --line: #E0D6C6;
-  --sand: #EAE0D0;
-  --fg: #0C121E;
-  --muted: #586070;
-  --accent: #2A3853;
-  --accent-fg: #F6F3EE;
-  --panel-bg: #0C121E;
-  --panel-line: #263146;
-  --panel-fg: #F6F3EE;
-  --panel-muted: #A9B0BF;
-  --amber: #FAAE67;
-  --sage: #C1D9A8;
-  --neg: #F29A88;
+  /* GMS palette: charcoal 1A1A1A, cream F4F1EC, oxblood 6B1F1F, warm grey 8A8580 */
+  --bg: #F4F1EC;
+  --surface: #FAF8F4;
+  --line: #DDD7CD;
+  --sand: #EDE9E2;
+  --fg: #1A1A1A;
+  --muted: #6B6661;
+  --accent: #6B1F1F;
+  --accent-fg: #F4F1EC;
+  --panel-bg: #1A1A1A;
+  --panel-line: #3A3734;
+  --panel-fg: #F4F1EC;
+  --panel-muted: #A8A39D;
+  --oxblood: #6B1F1F;
+  --rose: #C08A84;
   --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
   --body: "Hanken Grotesk", "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0C121E; --surface: #131B2A; --line: #263146; --sand: #1B2638;
-    --fg: #F6F3EE; --muted: #A9B0BF; --accent: #FAAE67; --accent-fg: #0C121E;
-    --panel-bg: #18233A; --panel-line: #2F3D58; --panel-fg: #F6F3EE; --panel-muted: #A9B0BF;
-    --amber: #FAAE67; --sage: #C1D9A8; --neg: #F29A88;
+    --bg: #1A1A1A; --surface: #232120; --line: #3A3734; --sand: #2B2927;
+    --fg: #F4F1EC; --muted: #A8A39D; --accent: #C08A84; --accent-fg: #1A1A1A;
+    --panel-bg: #232120; --panel-line: #3A3734; --panel-fg: #F4F1EC; --panel-muted: #A8A39D;
+    --oxblood: #6B1F1F; --rose: #C08A84;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0C121E; --surface: #131B2A; --line: #263146; --sand: #1B2638;
-  --fg: #F6F3EE; --muted: #A9B0BF; --accent: #FAAE67; --accent-fg: #0C121E;
-  --panel-bg: #18233A; --panel-line: #2F3D58; --panel-fg: #F6F3EE; --panel-muted: #A9B0BF;
-  --amber: #FAAE67; --sage: #C1D9A8; --neg: #F29A88;
+  --bg: #1A1A1A; --surface: #232120; --line: #3A3734; --sand: #2B2927;
+  --fg: #F4F1EC; --muted: #A8A39D; --accent: #C08A84; --accent-fg: #1A1A1A;
+  --panel-bg: #232120; --panel-line: #3A3734; --panel-fg: #F4F1EC; --panel-muted: #A8A39D;
+  --oxblood: #6B1F1F; --rose: #C08A84;
   color-scheme: dark;
 }
 
@@ -151,14 +151,14 @@ h1 {
 }
 .results .seg { background: var(--panel-line); align-self: flex-start; }
 .results .seg button { color: var(--panel-muted); }
-.results .seg button[aria-pressed="true"] { background: var(--amber); color: #0C121E; }
-.results .seg button:focus-visible { outline-color: var(--amber); }
+.results .seg button[aria-pressed="true"] { background: var(--oxblood); color: var(--panel-fg); }
+.results .seg button:focus-visible { outline-color: var(--rose); }
 .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--panel-muted); margin: 0; }
 .big {
   font-family: var(--display);
   font-size: clamp(3rem, 9vw, 5rem);
   line-height: 1;
-  color: var(--amber);
+  color: var(--panel-fg);
   font-variant-numeric: tabular-nums;
   margin: 6px 0 0;
   overflow-wrap: anywhere;
@@ -167,8 +167,8 @@ h1 {
 .trio div { min-width: 0; }
 .trio dt, .facts dt { font-size: 0.8rem; color: var(--panel-muted); }
 .trio dd { margin: 2px 0 0; font-size: clamp(1.05rem, 2.6vw, 1.4rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.pos { color: var(--sage); }
-.negv { color: var(--neg); }
+.pos { color: var(--panel-fg); }
+.negv { color: var(--rose); }
 .per { margin: 0; color: var(--panel-muted); font-size: 0.95rem; }
 .per b { color: var(--panel-fg); }
 
@@ -181,11 +181,11 @@ h1 {
 .funnel .name { font-weight: 600; }
 .funnel .rate { grid-column: 1; font-size: 0.8rem; color: var(--panel-muted); }
 .funnel .val { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.funnel li.last .val { color: var(--amber); }
+.funnel li.last .val { color: var(--rose); }
 
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; color: var(--panel-muted); margin: 0 0 6px; }
 .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
-.legend .l1 i { background: var(--amber); }
+.legend .l1 i { background: var(--rose); }
 .legend .l2 i { background: var(--panel-muted); }
 #chart { width: 100%; }
 #chart svg { display: block; width: 100%; height: auto; }
@@ -213,7 +213,7 @@ h1 {
 .bar small { display: block; font-size: 0.72rem; color: var(--panel-muted); letter-spacing: 0.06em; text-transform: uppercase; }
 .bar strong { font-size: 1.25rem; }
 .bar .r { text-align: right; }
-#barRev { color: var(--amber); }
+#barRev { color: var(--panel-fg); }
 @media (min-width: 940px) { .bar { display: none; } }
 </style>
 </head>
@@ -439,15 +439,15 @@ h1 {
       line += (i ? " L" : "M") + x(i) + "," + y(r);
     });
     area += " L" + x(n) + "," + y(0) + " Z";
-    s += '<path d="' + area + '" fill="var(--amber)" fill-opacity="0.14" stroke="none"/>';
+    s += '<path d="' + area + '" fill="var(--oxblood)" fill-opacity="0.6" stroke="none"/>';
     var fee = "M" + x(0) + "," + y(t.cumFee[0]);
     for (var k = 1; k <= n; k++) {
       if (k < n && k % 3 === 0) fee += " H" + x(k) + " V" + y(t.cumFee[k + 1]);
     }
     fee += " H" + x(n);
     s += '<path d="' + fee + '" fill="none" stroke="var(--panel-muted)" stroke-width="2" stroke-dasharray="5 4"/>';
-    s += '<path d="' + line + '" fill="none" stroke="var(--amber)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
-    s += '<circle cx="' + x(n) + '" cy="' + y(t.cumRev[n]) + '" r="4.5" fill="var(--amber)"/>';
+    s += '<path d="' + line + '" fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    s += '<circle cx="' + x(n) + '" cy="' + y(t.cumRev[n]) + '" r="4.5" fill="var(--rose)"/>';
     box.innerHTML = s + "</svg>";
   }
 
