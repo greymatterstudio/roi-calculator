@@ -1,15 +1,18 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>YouTube ROI Calculator</title>
+<meta name="claude:search" content="An interactive return-on-investment calculator for a done-for-you YouTube service, used live on sales calls. Sliders set average client value, close rate, show-up rate, booked calls per month and investment. A dark results panel shows clients needed to break even, projected revenue, ROI, a guarantee selector and a revenue against investment chart over 90 days or 12 months.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{color-scheme:light}
 body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Layout: inputs on the left in the page's own ground, one dark results panel on the right that stays put while the sliders move. */
 :root {
   /* GMS palette: charcoal 1A1A1A, cream F4F1EC, oxblood 6B1F1F, warm grey 8A8580 */
@@ -124,7 +127,7 @@ h1 {
 .field input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); margin: 0; height: 24px; }
 .field input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
-.seg { display: inline-flex; background: var(--sand); border-radius: 10px; padding: 3px; gap: 3px; max-width: 100%; }
+.seg { flex-wrap: wrap; display: inline-flex; background: var(--sand); border-radius: 10px; padding: 3px; gap: 3px; max-width: 100%; }
 .seg button {
   font: inherit; font-size: 0.9rem; font-weight: 600;
   border: 0; border-radius: 8px; padding: 8px 14px; cursor: pointer;
@@ -169,6 +172,9 @@ h1 {
 .trio dd { margin: 2px 0 0; font-size: clamp(1.05rem, 2.6vw, 1.4rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .pos { color: var(--panel-fg); }
 .negv { color: var(--rose); }
+.fine { margin: 8px 0 0; font-size: 0.82rem; color: var(--panel-muted); }
+.facts3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.field .note { grid-column: 1 / -1; margin: 0; font-size: 0.82rem; color: var(--muted); }
 .per { margin: 0; color: var(--panel-muted); font-size: 0.95rem; }
 .per b { color: var(--panel-fg); }
 
@@ -187,6 +193,11 @@ h1 {
 .legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .legend .l1 i { background: var(--rose); }
 .legend .l2 i { background: var(--panel-muted); }
+.legend .l3 i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--panel-fg); background: transparent; }
+.g-claim { font-family: var(--display); font-size: clamp(1.35rem, 3vw, 1.7rem); line-height: 1.2; margin: 14px 0 0; text-wrap: balance; }
+.g-facts { margin-top: 16px; }
+.g-facts small { display: block; font-weight: 400; font-size: 0.8rem; color: var(--panel-muted); }
+.g-terms { font-size: 0.82rem; color: var(--panel-muted); margin: 14px 0 0; }
 #chart { width: 100%; }
 #chart svg { display: block; width: 100%; height: auto; }
 
@@ -234,18 +245,17 @@ h1 {
       </div>
 
       <div class="group">
-        <h2>Your channel</h2>
-        <div class="seg" role="group" aria-label="Where to start the projection">
-          <button type="button" id="mode-views" data-mode="views" aria-pressed="true">Start from views</button>
-          <button type="button" id="mode-calls" data-mode="calls" aria-pressed="false">Start from booked calls</button>
-        </div>
-        <div id="g-views" class="group"></div>
-        <div id="g-calls" class="group" hidden></div>
+        <h2>Your calls from YouTube</h2>
+        <div id="g-calls" class="group"></div>
         <div id="g-build" class="group"></div>
       </div>
 
       <div class="group">
         <h2>Your investment</h2>
+        <div class="seg" role="group" aria-label="How you pay">
+          <button type="button" id="pay-upfront" data-pay="upfront" aria-pressed="true">Pay upfront</button>
+          <button type="button" id="pay-monthly" data-pay="monthly" aria-pressed="false">Pay monthly</button>
+        </div>
         <div id="g-invest" class="group"></div>
       </div>
 
@@ -254,13 +264,20 @@ h1 {
 
     <aside class="results" aria-live="polite">
       <div class="seg" role="group" aria-label="Time period">
-        <button type="button" id="per-3" data-months="3" aria-pressed="false">First 90 days</button>
-        <button type="button" id="per-12" data-months="12" aria-pressed="true">12 months</button>
+        <button type="button" id="per-3" data-months="3" aria-pressed="true">First 90 days</button>
+        <button type="button" id="per-12" data-months="12" aria-pressed="false">12 months</button>
+      </div>
+
+      <div>
+        <p class="eyebrow">Clients needed to break even</p>
+        <p class="big" id="be">0</p>
+        <p class="fine" id="beSub"></p>
       </div>
 
       <div>
         <p class="eyebrow" id="revLabel">Projected new revenue</p>
         <p class="big" id="rev">$0</p>
+        <p class="fine">Counted when the call is booked. Cash arrives as clients pay.</p>
       </div>
 
       <dl class="trio">
@@ -271,20 +288,34 @@ h1 {
       <p class="per" id="perDollar"></p>
 
       <div>
+        <h3 class="h3">The guarantee</h3>
+        <div class="seg" role="group" aria-label="Which guarantee">
+          <button type="button" id="gu-cash" data-g="cash" aria-pressed="true">$40K in sales</button>
+          <button type="button" id="gu-calls" data-g="calls" aria-pressed="false">30 booked calls</button>
+          <button type="button" id="gu-clients" data-g="clients" aria-pressed="false">5 new clients</button>
+        </div>
+        <p class="g-claim" id="gClaim"></p>
+        <dl class="facts g-facts" id="gFacts">
+          <div><dt>Worth at your numbers</dt><dd id="gWorth">$0</dd></div>
+          <div><dt>Against your 90-day investment</dt><dd id="gMult">0x</dd></div>
+        </dl>
+        <p class="g-terms" id="gTerms"></p>
+      </div>
+
+      <div>
         <h3 class="h3">How the money is made</h3>
         <ol class="funnel" id="funnel"></ol>
       </div>
 
       <div>
         <h3 class="h3">Revenue against investment</h3>
-        <p class="legend"><span class="l1"><i></i>Cumulative revenue</span><span class="l2"><i></i>Cumulative investment</span></p>
+        <p class="legend"><span class="l1"><i></i>Cumulative revenue</span><span class="l2"><i></i>Cumulative investment</span><span class="l3" id="gLegend"><i></i>Guaranteed by day 90</span></p>
         <div id="chart" role="img" aria-label="Cumulative revenue compared with cumulative investment by month"></div>
       </div>
 
-      <dl class="facts">
+      <dl class="facts facts3">
         <div><dt>Cost per booked call</dt><dd id="cpc">$0</dd></div>
         <div><dt>Cost per new client</dt><dd id="cpa">$0</dd></div>
-        <div><dt>Clients needed to break even</dt><dd id="be">0</dd></div>
         <div><dt>Investment paid back by</dt><dd id="payback">Month 0</dd></div>
       </dl>
     </aside>
@@ -293,10 +324,9 @@ h1 {
   <section class="notes">
     <h2>How this is worked out</h2>
     <ul>
-      <li>Views each month are videos published times average views per video. Older videos keep getting watched, so each later month adds the monthly build on top of month one.</li>
-      <li>A lead is a viewer who opts in with name, email and phone. Leads are followed up by email, text and phone until they book.</li>
-      <li>Booked calls times show-up rate times close rate gives new clients. New clients times your offer price gives revenue.</li>
-      <li>Investment is charged at the start of each 90-day block. Revenue is counted in the month the views happen, so real cash will arrive a little later.</li>
+      <li>Booked calls use the monthly number you enter. Month one counts half, as videos go live around day 14. Month two is the full number, and from month three each month adds the monthly build as older videos keep bringing in calls.</li>
+      <li>Booked calls times show-up rate times close rate gives new clients. New clients times average client value gives revenue.</li>
+      <li>Investment is counted when it is paid: at the start of each 90-day block if you pay upfront, or month by month if you pay monthly. Revenue is counted in the month the call is booked, so real cash will arrive a little later.</li>
     </ul>
     <p>This is a projection built from the numbers you enter. It is an estimate, and actual results depend on your offer, your market and your sales team.</p>
   </section>
@@ -304,24 +334,21 @@ h1 {
 
 <div class="bar" aria-hidden="true">
   <div><small id="barLabel">12-month revenue</small><strong id="barRev">$0</strong></div>
-  <div class="r"><small>ROI</small><strong id="barRoi">0%</strong></div>
+  <div class="r"><small>Clients to break even</small><strong id="barBe">0</strong></div>
 </div>
 
 <script>
 (function () {
   var FIELDS = {
-    price:  { group: "g-offer",  label: "Price of your offer", hint: "What one new client pays you", min: 1000, max: 30000, step: 250, def: 5000, pre: "$", wide: true },
+    price:  { group: "g-offer",  label: "Average client value", hint: "Everything one new client pays you, upfront plus recurring", min: 1000, max: 50000, step: 250, def: 10000, pre: "$", wide: true },
     close:  { group: "g-offer",  label: "Close rate", hint: "Calls that happen and turn into a client", min: 5, max: 60, step: 1, def: 20, suf: "%" },
     show:   { group: "g-offer",  label: "Show-up rate", hint: "Booked calls that actually happen", min: 30, max: 95, step: 1, def: 60, suf: "%" },
-    videos: { group: "g-views",  label: "Videos per month", hint: "Long-form videos published", min: 2, max: 8, step: 1, def: 4 },
-    views:  { group: "g-views",  label: "Views per video", hint: "Average in a video's first 30 days", min: 100, max: 20000, step: 100, def: 1000, wide: true },
-    optin:  { group: "g-views",  label: "Viewers who opt in", hint: "Give name, email and phone for your lead magnet", min: 0.2, max: 5, step: 0.1, def: 1.5, suf: "%" },
-    book:   { group: "g-views",  label: "Leads who book a call", hint: "After email, text and phone follow-up", min: 2, max: 40, step: 1, def: 10, suf: "%" },
-    calls:  { group: "g-calls",  label: "Booked calls per month", hint: "Qualified calls on the calendar in month one", min: 1, max: 60, step: 1, def: 7 },
-    build:  { group: "g-build",  label: "Monthly build", hint: "Extra volume each month from older videos, as a share of month one", min: 0, max: 40, step: 1, def: 15, suf: "%" },
-    fee:    { group: "g-invest", label: "Investment per 90 days", hint: "12 videos plus the full funnel", min: 2000, max: 30000, step: 500, def: 10500, pre: "$", wide: true }
+    calls:  { group: "g-calls",  label: "Booked calls per month", hint: "Qualified calls on the calendar in a full month", min: 1, max: 60, step: 1, def: 4, note: "Month one counts half, as videos go live around day 14." },
+    build:  { group: "g-build",  label: "Monthly build", hint: "Extra calls each month from month three, as older videos keep working", min: 0, max: 40, step: 1, def: 15, suf: "%" },
+    fee:    { group: "g-invest", label: "Investment per 90 days", hint: "Paid upfront. 12 long-form videos, including your masterclass", min: 2000, max: 30000, step: 500, def: 12000, pre: "$", wide: true },
+    feeM:   { group: "g-invest", label: "Investment per month", hint: "Paid monthly. Four long-form videos a month", min: 1000, max: 10000, step: 250, def: 4000, pre: "$", wide: true }
   };
-  var state = { mode: "views", months: 12 };
+  var state = { months: 3, pay: "upfront", g: "cash" };
   var $ = function (id) { return document.getElementById(id); };
 
   Object.keys(FIELDS).forEach(function (k) {
@@ -329,12 +356,13 @@ h1 {
     state[k] = f.def;
     var el = document.createElement("div");
     el.className = "field";
+    el.id = "f-" + k;
     el.innerHTML =
       '<label for="n-' + k + '">' + f.label + '<span class="hint">' + f.hint + "</span></label>" +
       '<div class="num' + (f.wide ? " wide" : "") + '">' + (f.pre ? "<span>" + f.pre + "</span>" : "") +
       '<input id="n-' + k + '" type="number" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">' +
       (f.suf ? "<span>" + f.suf + "</span>" : "") + "</div>" +
-      '<input id="r-' + k + '" type="range" aria-label="' + f.label + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">';
+      '<input id="r-' + k + '" type="range" aria-label="' + f.label + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + f.def + '">' + (f.note ? '<p class="note">' + f.note + "</p>" : "");
     $(f.group).appendChild(el);
     var num = $("n-" + k), rng = $("r-" + k);
     rng.addEventListener("input", function () { state[k] = parseFloat(rng.value); num.value = rng.value; render(); });
@@ -350,12 +378,20 @@ h1 {
   function setPressed(ids, activeId) {
     ids.forEach(function (id) { $(id).setAttribute("aria-pressed", id === activeId ? "true" : "false"); });
   }
-  ["mode-views", "mode-calls"].forEach(function (id) {
+  function showPay() { $("f-fee").hidden = state.pay !== "upfront"; $("f-feeM").hidden = state.pay !== "monthly"; }
+  showPay();
+  ["pay-upfront", "pay-monthly"].forEach(function (id) {
     $(id).addEventListener("click", function () {
-      state.mode = $(id).dataset.mode;
-      setPressed(["mode-views", "mode-calls"], id);
-      $("g-views").hidden = state.mode !== "views";
-      $("g-calls").hidden = state.mode !== "calls";
+      state.pay = $(id).dataset.pay;
+      setPressed(["pay-upfront", "pay-monthly"], id);
+      showPay();
+      render();
+    });
+  });
+  ["gu-cash", "gu-calls", "gu-clients"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      state.g = $(id).dataset.g;
+      setPressed(["gu-cash", "gu-calls", "gu-clients"], id);
       render();
     });
   });
@@ -370,35 +406,61 @@ h1 {
     Object.keys(FIELDS).forEach(function (k) {
       state[k] = FIELDS[k].def; $("n-" + k).value = FIELDS[k].def; $("r-" + k).value = FIELDS[k].def;
     });
+    state.pay = "upfront";
+    setPressed(["pay-upfront", "pay-monthly"], "pay-upfront");
+    showPay();
     render();
   });
 
   function project(s) {
     var n = s.months, g = s.build / 100;
-    var t = { views: 0, leads: 0, calls: 0, shows: 0, clients: 0, revenue: 0 };
-    var cumRev = [0], cumFee = [s.fee], payback = null, rev = 0;
+    var t = { calls: 0, shows: 0, clients: 0, revenue: 0 };
+    var monthly = s.pay === "monthly";
+    var cumRev = [0], cumFee = [monthly ? s.feeM : s.fee], payback = null, rev = 0;
     for (var m = 1; m <= n; m++) {
-      var lift = 1 + g * (m - 1);
-      var views = 0, leads = 0, calls;
-      if (s.mode === "views") {
-        views = s.videos * s.views * lift;
-        leads = views * s.optin / 100;
-        calls = leads * s.book / 100;
-      } else {
-        calls = s.calls * lift;
-      }
+      var lift = m === 1 ? 0.5 : 1 + g * (m - 2);
+      var calls = s.calls * lift;
       var shows = calls * s.show / 100;
       var clients = shows * s.close / 100;
       rev += clients * s.price;
-      t.views += views; t.leads += leads; t.calls += calls; t.shows += shows; t.clients += clients;
-      var fee = s.fee * Math.ceil(m / 3);
+      t.calls += calls; t.shows += shows; t.clients += clients;
+      var fee = monthly ? s.feeM * m : s.fee * Math.ceil(m / 3);
       cumRev.push(rev); cumFee.push(fee);
       if (payback === null && rev >= fee) payback = m;
     }
     t.revenue = rev;
-    t.investment = s.fee * Math.ceil(n / 3);
+    t.investment = cumFee[n];
     t.cumRev = cumRev; t.cumFee = cumFee; t.payback = payback;
     return t;
+  }
+
+  var WINDOW = " from YouTube within 90 days of your first video going live.";
+  var MISS = "If we miss it, we keep making your videos free for up to three more months. ";
+  var SIDE = "Your side: film on schedule, let us post every video, and keep your offer and booking page live";
+  function guarantee(s) {
+    if (s.g === "calls") {
+      var c = 30 * s.show / 100 * s.close / 100;
+      return {
+        claim: "30 qualified booked calls" + WINDOW,
+        value: c * s.price,
+        sub: "30 calls at " + s.show + "% show-up and " + s.close + "% close is " + one.format(c) + " clients",
+        terms: MISS + "A qualified call is someone who fits your ideal client, has the problem you solve and can afford you. You qualify if your offer is proven and priced at $3,000 or more, you have an audience you can reach today, and you have a booking page and someone to take the calls. " + SIDE + ", with at least five questions on your booking form. Closing the calls stays with you."
+      };
+    }
+    if (s.g === "clients") {
+      return {
+        claim: "At least 5 new clients" + WINDOW,
+        value: 5 * s.price,
+        sub: "5 clients at " + usd.format(s.price) + " each",
+        terms: MISS + "A client who is refunded does not count. You qualify if your business has averaged at least $20,000 a month over the last three months, your offer is $3,000 or more and has already sold, and you close at least one in five of your calls. " + SIDE + ", and keep closing at least one in five of the calls the videos bring in."
+      };
+    }
+    return {
+      claim: "$40,000 in new sales" + WINDOW,
+      value: 40000,
+      sub: "About " + one.format(40000 / s.price) + " clients at " + usd.format(s.price) + " each",
+      terms: MISS + "It counts every payment from clients who found you through the videos, including recurring payments, minus refunds. You qualify if your business has averaged at least $20,000 a month over the last three months, your offer is $3,000 or more and already sells, an average client is worth at least $10,000, and you close at least one in five of your calls. " + SIDE + ", and keep closing at least one in five of the calls the videos bring in."
+    };
   }
 
   var usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -418,7 +480,7 @@ h1 {
   function drawChart(t) {
     var box = $("chart"), W = Math.max(280, box.clientWidth || 560), H = 220;
     var L = 46, R = 10, T = 10, B = 34, n = state.months;
-    var top = Math.max(t.cumRev[n], t.cumFee[n], 1);
+    var top = Math.max(t.cumRev[n], t.cumFee[n], t.gval || 0, 1);
     var rough = top / 4, pow = Math.pow(10, Math.floor(Math.log10(rough))), q = rough / pow;
     var stepv = (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10) * pow;
     var max = Math.ceil(top / stepv) * stepv;
@@ -442,12 +504,13 @@ h1 {
     s += '<path d="' + area + '" fill="var(--oxblood)" fill-opacity="0.6" stroke="none"/>';
     var fee = "M" + x(0) + "," + y(t.cumFee[0]);
     for (var k = 1; k <= n; k++) {
-      if (k < n && k % 3 === 0) fee += " H" + x(k) + " V" + y(t.cumFee[k + 1]);
+      if (k < n && t.cumFee[k + 1] !== t.cumFee[k]) fee += " H" + x(k) + " V" + y(t.cumFee[k + 1]);
     }
     fee += " H" + x(n);
     s += '<path d="' + fee + '" fill="none" stroke="var(--panel-muted)" stroke-width="2" stroke-dasharray="5 4"/>';
     s += '<path d="' + line + '" fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     s += '<circle cx="' + x(n) + '" cy="' + y(t.cumRev[n]) + '" r="4.5" fill="var(--rose)"/>';
+    if (t.gval) s += '<circle cx="' + x(3) + '" cy="' + y(t.gval) + '" r="5" fill="var(--panel-bg)" stroke="var(--panel-fg)" stroke-width="2"/>';
     box.innerHTML = s + "</svg>";
   }
 
@@ -468,13 +531,7 @@ h1 {
     $("perDollar").innerHTML = "For every $1 invested, <b>$" + (t.revenue / t.investment).toFixed(2) + "</b> comes back in new client revenue.";
 
     var rows = "";
-    if (state.mode === "views") {
-      rows += funnelRow("Video views", state.videos + " videos a month, plus older videos still being watched", int.format(t.views));
-      rows += funnelRow("Leads on your list", state.optin + "% of viewers opt in", int.format(t.leads));
-      rows += funnelRow("Booked calls", state.book + "% of leads book", count(t.calls));
-    } else {
-      rows += funnelRow("Booked calls", state.calls + " in month one, building " + state.build + "% a month", count(t.calls));
-    }
+    rows += funnelRow("Booked calls", state.calls + " a month, half in month one, building " + state.build + "% a month", count(t.calls));
     rows += funnelRow("Calls that happen", state.show + "% show up", count(t.shows));
     rows += funnelRow("New clients", state.close + "% close", count(t.clients));
     rows += funnelRow("New revenue", usd.format(state.price) + " per client", usd.format(t.revenue), true);
@@ -483,11 +540,21 @@ h1 {
     $("cpc").textContent = t.calls ? usd.format(t.investment / t.calls) : "n/a";
     $("cpa").textContent = t.clients ? usd.format(t.investment / t.clients) : "n/a";
     $("be").textContent = int.format(Math.ceil(t.investment / state.price));
+    $("beSub").textContent = "To cover your " + usd.format(t.investment) + " investment over " + (long ? "12 months" : "the first 90 days");
     $("payback").textContent = t.payback ? "Month " + t.payback : "After this period";
 
     $("barLabel").textContent = (long ? "12-month" : "90-day") + " revenue";
     $("barRev").textContent = usd.format(t.revenue);
-    $("barRoi").textContent = int.format(roi * 100) + "%";
+    $("barBe").textContent = $("be").textContent;
+    var g = guarantee(state), up = state.pay === "upfront";
+    var inv90 = up ? state.fee : state.feeM * 3;
+    $("gClaim").textContent = g.claim;
+    $("gWorth").innerHTML = usd.format(g.value) + "<small>" + g.sub + "</small>";
+    $("gMult").textContent = (g.value / inv90).toFixed(1) + "x";
+    $("gFacts").hidden = !up;
+    $("gLegend").hidden = !up;
+    $("gTerms").textContent = up ? g.terms + " Eligibility is confirmed on a call before you sign." : "The guarantee comes with the upfront option. Paying monthly is the same total without it.";
+    t.gval = up ? g.value : 0;
     drawChart(t);
   }
 
