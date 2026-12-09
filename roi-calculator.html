@@ -173,7 +173,7 @@ h1 {
 .pos { color: var(--panel-fg); }
 .negv { color: var(--rose); }
 .fine { margin: 8px 0 0; font-size: 0.82rem; color: var(--panel-muted); }
-.facts3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.facts.facts3 { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .field .note { grid-column: 1 / -1; margin: 0; font-size: 0.82rem; color: var(--muted); }
 .stay { display: flex; flex-direction: column; gap: 8px; }
 .stay .lab { font-weight: 600; font-size: 0.95rem; }
@@ -181,6 +181,8 @@ h1 {
 .g-check { list-style: none; margin: 14px 0 0; padding: 0; font-size: 0.88rem; }
 .g-check li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid var(--panel-line); }
 .g-check .no { color: var(--rose); }
+.keep { border: 1px solid var(--panel-line); border-radius: 12px; padding: 16px 18px; }
+.keep p { margin: 0; font-size: 0.92rem; color: var(--panel-muted); }
 .per { margin: 0; color: var(--panel-muted); font-size: 0.95rem; }
 .per b { color: var(--panel-fg); }
 
@@ -328,8 +330,13 @@ h1 {
 
       <div>
         <h3 class="h3">Revenue against investment</h3>
-        <p class="legend"><span class="l1"><i></i>Cumulative revenue</span><span class="l2"><i></i>Cumulative investment</span><span class="l3" id="gLegend"><i></i>Guaranteed by day 90</span></p>
+        <p class="legend"><span class="l1"><i></i>Cumulative revenue</span><span class="l2"><i></i>Cumulative investment</span><span class="l3" id="gLegend"><i></i>Guarantee checked 90 days after your first video goes live</span></p>
         <div id="chart" role="img" aria-label="Cumulative revenue compared with cumulative investment by month"></div>
+      </div>
+
+      <div class="keep">
+        <h3 class="h3">Your videos keep working</h3>
+        <p>Every video lives on your channel. Even after we stop working together, the library keeps bringing in calls in 6 months, 12 months and beyond. This calculator doesn't count any of those calls, so the real return keeps growing after these numbers end.</p>
       </div>
 
       <dl class="facts facts3">
@@ -513,18 +520,19 @@ h1 {
   function drawChart(t) {
     var box = $("chart"), W = Math.max(280, box.clientWidth || 560), H = 220;
     var L = 46, R = 10, T = 10, B = 34, n = state.months;
+    var GDAY = 104 / 30, xm = t.gval && n < 4 ? 4 : n;
     var top = Math.max(t.cumRev[n], t.cumFee[n], t.gval || 0, 1);
     var rough = top / 4, pow = Math.pow(10, Math.floor(Math.log10(rough))), q = rough / pow;
     var stepv = (q <= 1 ? 1 : q <= 2 ? 2 : q <= 2.5 ? 2.5 : q <= 5 ? 5 : 10) * pow;
     var max = Math.ceil(top / stepv) * stepv;
-    var x = function (m) { return L + (W - L - R) * m / n; };
+    var x = function (m) { return L + (W - L - R) * m / xm; };
     var y = function (v) { return T + (H - T - B) * (1 - v / max); };
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Hanken Grotesk, Arial, sans-serif" font-size="11">';
     for (var v = 0; v <= max + 1e-6; v += stepv) {
       s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--panel-line)" stroke-width="1"/>';
       s += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="var(--panel-muted)">' + short(v) + "</text>";
     }
-    for (var m = 1; m <= n; m++) {
+    for (var m = 1; m <= xm; m++) {
       s += '<text x="' + x(m) + '" y="' + (H - 16) + '" text-anchor="middle" fill="var(--panel-muted)">' + m + "</text>";
     }
     s += '<text x="' + (L + (W - L - R) / 2) + '" y="' + (H - 2) + '" text-anchor="middle" fill="var(--panel-muted)">Month</text>';
@@ -543,7 +551,7 @@ h1 {
     s += '<path d="' + fee + '" fill="none" stroke="var(--panel-muted)" stroke-width="2" stroke-dasharray="5 4"/>';
     s += '<path d="' + line + '" fill="none" stroke="var(--rose)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
     s += '<circle cx="' + x(n) + '" cy="' + y(t.cumRev[n]) + '" r="4.5" fill="var(--rose)"/>';
-    if (t.gval) s += '<circle cx="' + x(3) + '" cy="' + y(t.gval) + '" r="5" fill="var(--panel-bg)" stroke="var(--panel-fg)" stroke-width="2"/>';
+    if (t.gval) s += '<circle cx="' + x(GDAY) + '" cy="' + y(t.gval) + '" r="5" fill="var(--panel-bg)" stroke="var(--panel-fg)" stroke-width="2"/>';
     box.innerHTML = s + "</svg>";
   }
 
